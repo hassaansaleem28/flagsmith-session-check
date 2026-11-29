@@ -1,31 +1,48 @@
 # Flagsmith Session Check
 
-A proposed Agent Skill for developers debugging the feature a user sees immediately after signing in. This repository currently contains the research and test plan for Toggle Wars Track 4.
+> “I switched the flag off. Why is the old tab still showing Express?”
 
-## Problem
+A refresh can make the problem disappear before anyone finds out why. Session Check teaches a coding agent to keep that tab open long enough to see where the update stopped.
 
-A developer enables a feature for members. A signed-in test member still sees the guest screen until they refresh. The developer needs to know what Flagsmith resolves for that identity, what their application rendered, and where those two observations first diverge.
+**Flagsmith → browser SDK → visible screen**
 
-Flagsmith's support tracker describes recurring stale-value and initialization questions. A React developer reported incorrect rendered states around asynchronous identity changes. These reports establish the symptom. A current reproduction will establish which causes this skill can verify. [Support issue](https://github.com/Flagsmith/flagsmith/issues/7205) · [Developer report](https://github.com/Flagsmith/flagsmith-js-client/issues/238)
+The agent checks what Flagsmith serves for the affected session, what the running SDK knows, and what the person actually sees. In our staging example, the CLI returned off, the browser logged off after Sync, and the desk still showed **Express**. That gave the UI owner a precise place to investigate.
 
-## First experiment
+## Use the skill
 
-1. Set up a disposable staging environment with one synthetic member, an anonymous guest and one boolean flag that resolves differently for the two. Pin the tested CLI and SDK versions. Use an explicit environment and SDK endpoint shared by the app and CLI.
-2. Establish the two expected values using the documented transient Flagsmith CLI evaluation. Compare the enabled state for a boolean flag. Use only the fields needed for the comparison and omit credentials and identity data from reports. [CLI reference](https://flagsmith.github.io/flagsmith-cli/evaluate/)
-3. Run the actual guest → sign-in → refresh flow in a small JS fixture. Plant a deterministic app bug that captures the guest decision once and misses the identity update. Capture the rendered choice and the SDK decision after the identity change settles. This tests an application integration mistake without relying on a historical SDK bug.
-4. Have a fresh agent locate the first disagreement, point to the relevant app code, propose a local correction and rerun the same scenario with the correction applied in the fixture. Leave Flagsmith configuration untouched. When evidence is missing, report exactly which observation is needed.
-5. Use a healthy fixture and an unexpected targeting configuration as controls. The healthy run should return agreement. The targeting case should identify that the unexpected value is already present at CLI evaluation. A missing browser observation should produce an inconclusive report.
+Copy the [skill folder](.agents/skills/flagsmith-stale-screen) into the target project's `.agents/skills/` directory for Codex. The skill is a single Markdown file. Have the Flagsmith v2 CLI available and use a staging session you can inspect. The Docker lab below is optional.
 
-## Maintainer acceptance test
+Try asking your agent:
 
-Run the same prompts and fixtures with and without the skill in fresh sessions using the same agent, model, permissions and CLI version. Record correct diagnoses, erroneous changes, CLI calls and actual input, cached and output tokens as reported by the agent. Check the skill works in a second sample repository without editing its instructions. Keep fixture paths, synthetic identities and expected answers out of the portable skill. Use a precise trigger description and move occasional troubleshooting detail into references only when real runs justify it. [Agent Skills specification](https://agentskills.io/specification) · [Authoring guidance](https://agentskills.io/skill-creation/best-practices)
+> I disabled checkout_v2 in staging. My open dispatch desk still shows Express. Can you find where the update stopped?
 
-Start with a single flag transition. Expand coverage only after the initial live run demonstrates a useful diagnosis. Use transient CLI evaluation without the persistence option. Run browser reproductions with synthetic accounts in staging because an application's identify flow can itself write data.
+The agent evaluates the named flag for the same environment and identity. It asks the CLI for the enabled field, compares it with the existing browser's decision and checks the screen again after the app's normal sync. If a browser observation is missing, the report tells you exactly what to capture. The diagnostic leaves production flags and targeting rules alone.
 
-## Existing work
+## Why a maintainer might want this
 
-Incident Triage already compares affected and healthy users and traces targeting rules. Experiment Doctor diagnoses broken experiments. Our proposed contribution is evidence across the CLI, browser SDK and rendered screen during a session transition. Distinctiveness and demand for this precise workflow still need validation. [Incident Triage](https://github.com/janitestkr-collab/flagsmith-incident-triage) · [Experiment Doctor](https://github.com/Mohammad-Umar7/experiment-doctor)
+Flagsmith contributors have described stale flag values as a recurring support question. In one live comparison, ordinary Codex reloaded the tab and recovered the screen. With the skill, Codex first proved that the running SDK had received the change while the label still showed Express. That difference matters to the person who has to fix the application. [Support report](https://github.com/Flagsmith/flagsmith/issues/7205) · [Recorded actions and answers](lab/evaluation/live-result.json)
 
-## Submission plan
+The guided run used 128,520 total tokens across the session. The unaided run used 147,142. One pair of runs tells us what happened in this fixture. It gives us no reliable estimate of typical cost savings. [Evaluation details](lab/evaluation/LIVE.md)
 
-Publish the tested skill, install and setup instructions, tested versions and reproducible demo. Record one complete agent run under three minutes, showing the symptom, CLI comparison, diagnosis and verified result. Report the exact agent, model, CLI commands, production safeguards and token count from that run. Complete the general submission fields and Flagsmith feedback. [Organizer's scorecard](https://www.wemakedevs.org/hackathons/flagsmith#judging) · [Rules](https://www.wemakedevs.org/hackathons/flagsmith/rules) · [Resources](https://www.wemakedevs.org/hackathons/flagsmith/resources)
+## Reproduce it locally
+
+You need Node 22.12 or newer, Docker Compose and Chromium. Run these commands in this repository.
+
+```sh
+npm ci
+docker compose -f lab/compose.yaml up -d
+docker compose -f lab/compose.yaml logs api
+```
+
+On first startup, wait for Gunicorn to start listening after the database migrations. Then run:
+
+```sh
+npx playwright-core install chromium
+npm run trial
+```
+
+If Chromium is already installed, set `BROWSER_PATH` to its executable. The exercise runs a local Flagsmith server on port 38121 and a test app on port 4183. It changes one synthetic staging flag in its own Docker project. It checks both a screen that updates after Sync and one that keeps the old label. Stop the lab afterwards with `docker compose -f lab/compose.yaml stop`.
+
+## Track 4
+
+The deliverable is the portable skill. The lab gives reviewers a repeatable way to test it. The workflow uses Flagsmith CLI 2.0.0, JavaScript SDK 12.6.0 and a local Flagsmith 2.295.2 server. See the [skill instructions](.agents/skills/flagsmith-stale-screen/SKILL.md) for the exact evaluation command and production safeguards.

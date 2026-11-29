@@ -1,0 +1,23 @@
+name: flagsmith-screen-lab
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: flagsmith
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: disposable-local
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "lab", "-d", "flagsmith"]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+  api:
+    image: docker.flagsmith.com/flagsmith/flagsmith:2.295.2
+    ports: ["127.0.0.1:38121:8000"]
+    environment:
+      DATABASE_URL: postgresql://lab:disposable-local@db/flagsmith
+      DJANGO_ALLOWED_HOSTS: "*"
+      TASK_RUN_METHOD: SYNCHRONOUSLY
+    depends_on:
+      db:
+        condition: service_healthy

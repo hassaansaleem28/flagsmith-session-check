@@ -1,0 +1,14 @@
+{
+  "name": "flagsmith-session-check-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "trial": "node lab/trial.js"
+  },
+  "dependencies": {
+    "@flagsmith/cli": "2.0.0",
+    "@flagsmith/flagsmith": "12.6.0",
+    "playwright-core": "1.65.1",
+    "vite": "7.3.8"
+  }
+}

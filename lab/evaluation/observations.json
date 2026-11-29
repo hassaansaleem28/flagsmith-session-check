@@ -1,0 +1,32 @@
+[
+  {
+    "at": "2026-11-29T05:13:34.420Z",
+    "cli": false,
+    "browser": [
+      {
+        "at": "2026-11-29T05:13:34.349Z",
+        "event": "routing-decision",
+        "enabled": false
+      }
+    ],
+    "screen": "Express"
+  },
+  {
+    "at": "2026-11-29T05:13:34.529Z",
+    "cli": false,
+    "browser": [
+      {
+        "at": "2026-11-29T05:13:34.459Z",
+        "event": "routing-decision",
+        "enabled": false
+      }
+    ],
+    "screen": "Standard"
+  },
+  {
+    "at": "2026-11-29T05:13:34.420Z",
+    "cli": false,
+    "browser": [],
+    "screen": "Express"
+  }
+]
