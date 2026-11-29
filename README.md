@@ -8,8 +8,6 @@ A refresh can make the problem disappear before anyone finds out why. Session Ch
 
 The agent checks what Flagsmith serves for the affected session, what the running SDK knows, and what the person actually sees. In our staging example, the CLI returned off, the browser logged off after Sync, and the desk still showed **Express**. That gave the UI owner a precise place to investigate.
 
-**[Watch the 47 second demo](demo/session-check.mp4)** · [Read the agent’s observations](demo/run.json)
-
 ## Use the skill
 
 Copy the [skill folder](.agents/skills/flagsmith-stale-screen) into the target project's `.agents/skills/` directory for Codex. The skill is a single Markdown file. Have the Flagsmith v2 CLI available and use a staging session you can inspect. The Docker lab below is optional.
@@ -45,8 +43,4 @@ npm run trial
 
 If Chromium is already installed, set `BROWSER_PATH` to its executable. The exercise runs a local Flagsmith server on port 38121 and a test app on port 4183. It changes one synthetic staging flag in its own Docker project. It checks both a screen that updates after Sync and one that keeps the old label. Stop the lab afterwards with `docker compose -f lab/compose.yaml stop`.
 
-## Track 4
-
-The deliverable is the portable skill. The lab gives reviewers a repeatable way to test it. The workflow uses Flagsmith CLI 2.0.0, JavaScript SDK 12.6.0 and a local Flagsmith 2.295.2 server. See the [skill instructions](.agents/skills/flagsmith-stale-screen/SKILL.md) for the exact evaluation command and production safeguards.
-
-The captioned video follows a separate run with Codex CLI 0.164.0 and gpt-6.1-sol at high reasoning. That run used **193,675 tokens** (192,976 input, including 159,744 cached, and 699 output). The healthy control switched to Standard after Sync. [Demo run record](demo/run.json)
+The lab was tested with Flagsmith CLI 2.0.0, JavaScript SDK 12.6.0 and Flagsmith server 2.295.2. See the [skill instructions](.agents/skills/flagsmith-stale-screen/SKILL.md) for the evaluation command and production safeguards.
